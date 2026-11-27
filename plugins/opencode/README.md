@@ -87,13 +87,10 @@ console.log(`Saved ${result.tokensSaved} tokens`);
 
 | Model | Context | Output |
 |---|---:|---:|
-| `claude-sonnet-4-6` | 200K | 16K |
-| `claude-opus-4-6` | 200K | 16K |
-| `claude-haiku-4-5-20251001` | 200K | 8K |
 | `gpt-4o` | 128K | 16K |
 | `gpt-4.1` | 1M | 32K |
 
-The provider config exposes these as `headroom/<model>` and defaults to `headroom/claude-sonnet-4-6`.
+The generated `headroom` provider is OpenAI-compatible and exposes only these models as `headroom/<model>`. Claude models are not available under `headroom/*`: that namespace is routed to an OpenAI-compatible upstream and would fail with `invalid_api_key`. Select them with OpenCode's native `anthropic` provider (for example `anthropic/claude-sonnet-4-6`), whose base URL Headroom also redirects to the proxy. Change the selected model in `opencode.json` or in the generated `OPENCODE_CONFIG_CONTENT` payload.
 
 ## Environment
 
