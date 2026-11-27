@@ -51,17 +51,14 @@ headroom wrap opencode \
 
 ## Provider Model Mapping
 
-The generated `headroom` provider exposes these models through the proxy:
+The generated `headroom` provider is OpenAI-compatible and exposes these models through the proxy:
 
 | Provider model | Upstream model |
 |---|---|
-| `headroom/claude-sonnet-4-6` | Claude Sonnet 4.6, 200K context, 16K output |
-| `headroom/claude-opus-4-6` | Claude Opus 4.6, 200K context, 16K output |
-| `headroom/claude-haiku-4-5-20251001` | Claude Haiku 4.5, 200K context, 8K output |
 | `headroom/gpt-4o` | GPT-4o, 128K context, 16K output |
 | `headroom/gpt-4.1` | GPT-4.1, 1M context, 32K output |
 
-The default model is `headroom/claude-sonnet-4-6`. Change it in `opencode.json` or in the generated `OPENCODE_CONFIG_CONTENT` payload.
+Claude models are not available under `headroom/*`: that namespace is routed to an OpenAI-compatible upstream and would fail with `invalid_api_key`. Select them with OpenCode's native `anthropic` provider (for example `anthropic/claude-sonnet-4-6`), whose base URL Headroom also redirects to the proxy. Change the selected model in `opencode.json` or in the generated `OPENCODE_CONFIG_CONTENT` payload.
 
 ## Environment Variables
 
