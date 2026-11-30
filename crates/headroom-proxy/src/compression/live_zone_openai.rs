@@ -657,4 +657,44 @@ mod tests {
         let r = should_skip_compression(&body);
         assert_eq!(r, SkipCompressionReason::DoNotSkip);
     }
+
+    #[test]
+    fn should_skip_compression_fail_open_and_log_contract() {
+        // This predicate is pure (parse + one comparison) and never
+        // dispatches compression. Its documented fail-open paths and
+        // the reason's logger contract were previously untested.
+        let invalid = Bytes::from_static(b"not json at all");
+        assert_eq!(
+            should_skip_compression(&invalid),
+            SkipCompressionReason::DoNotSkip
+        );
+
+        // `as_u64()` ignores every non-integer / non-positive shape:
+        // none of these may trigger a skip, or we would silently
+        // change byte-fidelity for ordinary requests.
+        for raw in [
+            &br#"{"n":"3"}"#[..],
+            &br#"{"n":-1}"#[..],
+            &br#"{"n":0}"#[..],
+            &br#"{"n":null}"#[..],
+            &br#"{"n":true}"#[..],
+        ] {
+            let body = body_of(serde_json::from_slice(raw).unwrap());
+            assert_eq!(
+                should_skip_compression(&body),
+                SkipCompressionReason::DoNotSkip,
+                "non-integer n must fail open: {raw:?}"
+            );
+        }
+
+        // The skip reason carries the exact `n`, and the log strings
+        // are part of the observability contract for both variants.
+        let two = body_of(json!({"n": 2}));
+        let skip = should_skip_compression(&two);
+        assert_eq!(skip, SkipCompressionReason::NGreaterThanOne(2));
+        assert!(skip.is_skip());
+        assert_eq!(skip.as_log_str(), "n_greater_than_one");
+        assert!(!SkipCompressionReason::DoNotSkip.is_skip());
+        assert_eq!(SkipCompressionReason::DoNotSkip.as_log_str(), "do_not_skip");
+    }
 }
